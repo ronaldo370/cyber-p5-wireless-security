@@ -1,0 +1,14 @@
+[15:55:17] Starting WPA2 Handshake Simulation
+[15:55:17] M1 sent: ANonce=0x43ef7dfdf6e16196a0
+[15:55:17] M2 sent: SNonce=0xc4111ffa51efee893d, MIC=b52addd0049cb8f8ae44
+[15:55:17] M3: GTK installation
+[15:55:17] M4: Handshake ACK
+[15:55:17] Starting WEP Simulation
+[15:55:19] WEP Sim: 29272 collisions in 1M packets
+[15:55:36] Starting WPA2 Handshake Simulation
+[15:55:36] M1 sent: ANonce=0x63e3e4573fe6aaaa82
+[15:55:36] M2 sent: SNonce=0xbc6199c852db79cb35, MIC=a487cec825788de3a945
+[15:55:36] M3: GTK installation
+[15:55:36] M4: Handshake ACK
+[15:55:36] Starting WEP Simulation
+[15:55:38] WEP Sim: 29080 collisions in 1M packets
