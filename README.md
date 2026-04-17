@@ -8,6 +8,12 @@ This project provides a cryptographic simulation of wireless security protocols 
 
 Due to lab environment constraints, this project uses a native Python simulation to ensure reliable educational outcomes without specialized hardware.
 
+## 📸 Visual Documentation
+
+### Wireless Security Simulation
+A terminal-based cryptographic simulation of the WPA2 handshake and WEP vulnerabilities.
+![Wireless Simulation](static/screenshots/simulation.png)
+
 ## 🛠️ Tools Used
 
 | Tool | Purpose |

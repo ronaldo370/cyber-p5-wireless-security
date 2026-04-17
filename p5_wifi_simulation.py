@@ -1,89 +1,94 @@
 import random
 import time
 import hashlib
+from colorama import init, Fore, Style
+
+# Initialize Colorama
+init(autoreset=True)
 
 def log_to_file(message):
-    with open("lab/p5_sim_logs.txt", "a") as f:
-        f.write(f"[{time.strftime('%H:%M:%S')}] {message}\n")
+    try:
+        if not os.path.exists("lab"):
+            os.makedirs("lab")
+        with open("lab/p5_sim_logs.txt", "a") as f:
+            f.write(f"[{time.strftime('%H:%M:%S')}] {message}\n")
+    except:
+        pass
+
+def print_header(title):
+    print(f"\n{Fore.CYAN}{'='*60}")
+    print(f"{Fore.CYAN}{Style.BRIGHT}{title.center(60)}")
+    print(f"{Fore.CYAN}{'='*60}")
 
 def simulate_wpa2_handshake():
-    print("\n" + "="*50)
-    print("MODULE 1: WPA2 4-WAY HANDSHAKE SIMULATION")
-    print("="*50)
+    print_header("MODULE 1: WPA2 4-WAY HANDSHAKE SIMULATION")
     log_to_file("Starting WPA2 Handshake Simulation")
 
-    # 1. Setup Identities
     ssid = "SkillInfyTech_Secure"
-    psk = "password123"  # The secret we want to protect
+    psk = "password123"
     client_mac = "AA:BB:CC:DD:EE:01"
     ap_mac = "FF:EE:DD:CC:BB:02"
 
-    print(f"[*] Access Point: {ssid} ({ap_mac})")
-    print(f"[*] Client connecting: {client_mac}\n")
+    print(f"{Fore.YELLOW}[*] Access Point: {Fore.WHITE}{ssid} ({ap_mac})")
+    print(f"{Fore.YELLOW}[*] Client connecting: {Fore.WHITE}{client_mac}\n")
 
-    # Message 1: AP -> Client (ANonce)
+    # Step 1
     anonce = hex(random.getrandbits(256))
-    print(f"[STEP 1] AP sends ANonce to Client.")
-    print(f"          ANonce: {anonce[:20]}...")
-    log_to_file(f"M1 sent: ANonce={anonce[:20]}")
-
-    # Message 2: Client -> AP (SNonce + MIC)
+    print(f"{Fore.GREEN}[STEP 1]{Fore.WHITE} AP sends ANonce to Client.")
+    print(f"         ANonce: {Fore.BLUE}{anonce[:24]}...")
+    
+    # Step 2
     snonce = hex(random.getrandbits(256))
-    # Simulate MIC (Message Integrity Check)
     mic = hashlib.sha256(f"{psk}{anonce}{snonce}".encode()).hexdigest()
-    print(f"[STEP 2] Client derives keys and sends SNonce + MIC to AP.")
-    print(f"          SNonce: {snonce[:20]}...")
-    print(f"          MIC: {mic[:20]}...")
-    log_to_file(f"M2 sent: SNonce={snonce[:20]}, MIC={mic[:20]}")
+    print(f"{Fore.GREEN}[STEP 2]{Fore.WHITE} Client derives keys and sends SNonce + MIC to AP.")
+    print(f"         SNonce: {Fore.BLUE}{snonce[:24]}...")
+    print(f"         MIC:    {Fore.RED}{mic[:24]}...")
+    
+    # Step 3
+    print(f"{Fore.GREEN}[STEP 3]{Fore.WHITE} AP verifies MIC and sends GTK (Group Temporal Key).")
+    
+    # Step 4
+    print(f"{Fore.GREEN}[STEP 4]{Fore.WHITE} Client sends ACK. {Fore.CYAN}Connection secured.")
 
-    # Message 3: AP -> Client (Install PTK + GTK)
-    print(f"[STEP 3] AP verifies MIC and sends GTK (Group Temporal Key).")
-    log_to_file("M3: GTK installation")
-
-    # Message 4: Client -> AP (ACK)
-    print(f"[STEP 4] Client sends ACK. Connection secured.")
-    log_to_file("M4: Handshake ACK")
-
-    print("\n[!] ATTACKER PERSPECTIVE:")
-    print("    An attacker using aircrack-ng captures all 4 messages.")
-    print("    By knowing ANonce, SNonce, and the MAC addresses, they can perform")
-    print("    an OFFLINE DICTIONARY ATTACK to find the PSK.")
-    print("    If (hash(candidate_psk + captured_data) == captured_MIC), the password is FOUND.")
+    print(f"\n{Fore.MAGENTA}[!] ATTACKER PERSPECTIVE:")
+    print(f"    {Fore.WHITE}An attacker using aircrack-ng captures all 4 messages.")
+    print(f"    {Fore.WHITE}By knowing ANonce, SNonce, and the MAC addresses, they can perform")
+    print(f"    {Fore.WHITE}an {Fore.RED}OFFLINE DICTIONARY ATTACK{Fore.WHITE} to find the PSK.")
+    print(f"    {Fore.WHITE}If {Fore.YELLOW}hash(candidate_psk + captured_data) == captured_MIC{Fore.WHITE}, password is {Fore.RED}FOUND.")
 
 def simulate_wep_weakness():
-    print("\n" + "="*50)
-    print("MODULE 2: WEP IV REUSE VULNERABILITY")
-    print("="*50)
+    print_header("MODULE 2: WEP IV REUSE VULNERABILITY")
     log_to_file("Starting WEP Simulation")
 
-    print("[*] WEP uses 24-bit Initialization Vectors (IVs).")
-    print("[*] There are only 16,777,216 possible IVs.")
+    print(f"{Fore.YELLOW}[*] WEP uses 24-bit Initialization Vectors (IVs).")
+    print(f"{Fore.YELLOW}[*] There are only 16,777,216 possible IVs.")
+    print(f"{Fore.BLUE}[*] Simulating high traffic on a WEP network...")
     
-    # Simulate a busy network where IVs are reused
-    packets_sent = 0
     iv_database = {}
     repeats_found = 0
+    total_packets = 1000000
     
-    print("[*] Simulating high traffic on a WEP network...")
-    for i in range(1, 1000001):
+    for i in range(1, total_packets + 1):
         iv = random.randint(0, 16777215)
         if iv in iv_database:
             repeats_found += 1
             if repeats_found <= 5:
-                print(f"    [!] IV Collision! Packet {i} used IV {hex(iv)} (Already used in packet {iv_database[iv]})")
+                print(f"    {Fore.RED}[!] IV Collision! {Fore.WHITE}Packet {i} used IV {Fore.YELLOW}{hex(iv)} {Fore.WHITE}(Used in packet {iv_database[iv]})")
         else:
             iv_database[iv] = i
         
         if i % 250000 == 0:
-            print(f"    - Processed {i} packets...")
+            print(f"    {Fore.WHITE}- Processed {i} packets...")
 
-    print(f"\n[*] Result: Found {repeats_found} IV collisions in 1 million packets.")
-    print("[*] In a real attack, these collisions allow an attacker to perform")
-    print("    statistical analysis (FMS/PTW attack) to recover the secret key.")
-    log_to_file(f"WEP Sim: {repeats_found} collisions in 1M packets")
+    print(f"\n{Fore.CYAN}[*] Result: {Fore.WHITE}Found {Fore.RED}{repeats_found} {Fore.WHITE}IV collisions in 1 million packets.")
+    print(f"{Fore.YELLOW}[*] {Fore.WHITE}These collisions allow an attacker to perform statistical analysis")
+    print(f"    {Fore.WHITE}(FMS/PTW attack) to recover the secret key.")
 
 if __name__ == "__main__":
+    import os
     simulate_wpa2_handshake()
     simulate_wep_weakness()
-    print("\n" + "="*50)
-    print("DONE: SIMULATION COMPLETE. Logs saved to lab/p5_sim_logs.txt")
+    print(f"\n{Fore.GREEN}{'='*60}")
+    print(f"{Fore.GREEN}{Style.BRIGHT}{'SIMULATION COMPLETE'.center(60)}")
+    print(f"{Fore.GREEN}{'='*60}")
+    print(f"\n{Fore.WHITE}Logs saved to: {Fore.BLUE}lab/p5_sim_logs.txt")
